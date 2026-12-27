@@ -1,0 +1,16 @@
+<%# A post in a thread, forum style. Expects: msg, number, thread, context, replies %>
+<article class="post" id="<%= msg.id %>">
+    <div class="post-author">
+        <img src="<%= msg.author.displayAvatarURL({ size: 128 }) %>" alt="" width="64" height="64" loading="lazy">
+        <b><%= msg.author.displayName %></b>
+        <% if(msg.author.bot) { %><span class="tag">Bot</span><% } %>
+        <% if(msg.author.id === thread.ownerId) { %><span class="tag">Author</span><% } %>
+    </div>
+    <div class="post-body">
+        <p class="message-meta">
+            <time datetime="<%= msg.createdAt.toISOString() %>"><%= formatDate(msg.createdAt) %></time><% if(msg.editedAt) { %> (edited)<% } %>
+            <a class="permalink" href="#<%= msg.id %>" aria-label="Link to post <%= number %>">#<%= number %></a>
+        </p>
+        <%- include("message", { msg, body: getContent(msg), context, replies, replyBase: "#" }) %>
+    </div>
+</article>

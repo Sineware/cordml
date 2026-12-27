@@ -1,0 +1,8 @@
+.env
+.git
+.idea
+node_modules
+test
+Dockerfile
+.dockerignore
+deploy.sh

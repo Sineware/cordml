@@ -1,200 +1,61 @@
 <!DOCTYPE html>
 <html lang="en">
+<%
+    const path = `/${channel.id}`;
+    const heading = channel.topic || `#${channel.name}`;
+    const url = baseURL + path + (pagination.current > 1 ? `?page=${pagination.current}` : "");
+    const description = `Discord channel #${channel.name} from ${channel.guild.name}`;
+%>
 <head>
-    <!-- Meta Tags -->
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="<%= `Discord channel #${channel.name} from ${channel.guild.name}` %>">
-    <meta name="author" content="<%= channel.guild.name %>">
-    <meta name="keywords" content="discord, <%= channel.name %>, <%= channel.guild.name %>, community, messages">
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="<%= `${process.env.BASE_URL}/${channel.id}` %>">
-    <meta property="og:title" content="<%= channel.topic || `#${channel.name} - ${channel.guild.name}` %>">
-    <meta property="og:description" content="<%= `From #${channel.name} in ${channel.guild.name}` %>">
-    <% if(channel.guild.iconURL()) { %>
-    <meta property="og:image" content="<%= channel.guild.iconURL() %>">
-    <% } %>
-
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="<%= `${process.env.BASE_URL}/${channel.id}` %>">
-    <meta property="twitter:title" content="<%= channel.topic || `#${channel.name} - ${channel.guild.name}` %>">
-    <meta property="twitter:description" content="<%= `From #${channel.name} in ${channel.guild.name}` %>">
-    <% if(channel.guild.iconURL()) { %>
-    <meta property="twitter:image" content="<%= channel.guild.iconURL() %>">
-    <% } %>
-
-    <!-- Canonical URL -->
-    <link rel="canonical" href="<%= `${process.env.BASE_URL}/${channel.id}` %>">
-
-    <!-- Title -->
-    <title><%= channel.topic || `#${channel.name}` %> | <%= channel.guild.name %></title>
-
-    <!-- Styles -->
-    <link rel="stylesheet" href="/sakura.css" type="text/css">
-    <link rel="stylesheet" href="/sakura-dark.css" media="screen and (prefers-color-scheme: dark)"/>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
-
-    <!-- Favicon -->
-    <% if(channel.guild.iconURL()) { %>
-    <link rel="icon" type="image/webp" href="<%= channel.guild.iconURL() %>">
-    <% } %>
-
-    <!-- JSON-LD Schema -->
-    <script type="application/ld+json">
-    {
+<%- include("partials/head", {
+    title: `${heading} | ${channel.guild.name}`,
+    description, url,
+    icon: channel.guild.iconURL(), image: channel.guild.iconURL(),
+    noindex: Boolean(query),
+    jsonld: {
         "@context": "https://schema.org",
-        "@type": "DiscussionForumPosting",
-        "headline": "<%= channel.topic || `#${channel.name} - ${channel.guild.name}` %>",
-        "description": "<%= `From #${channel.name} in ${channel.guild.name}` %>",
-        "publisher": {
-            "@type": "Organization",
-            "name": "<%= channel.guild.name %>"
-        },
-        "url": "<%= `${process.env.BASE_URL}/${channel.id}` %>",
-        "mainEntityOfPage": {
-            "@type": "WebPage",
-            "@id": "<%= `${process.env.BASE_URL}/${channel.id}` %>"
-        }
+        "@type": "CollectionPage",
+        name: heading,
+        description, url,
+        publisher: { "@type": "Organization", name: channel.guild.name }
     }
-    </script>
-
-    <style>
-        .pagination {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 20px 0;
-            gap: 10px;
-        }
-        .pagination a {
-            padding: 8px 16px;
-            text-decoration: none;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-        }
-        .pagination a.active {
-            background-color: darkcyan;
-            color: white;
-            border: 1px solid darkcyan;
-        }
-        .pagination a:hover:not(.active) {
-            background-color: #ddd;
-        }
-        .message-container {
-            border-style: solid;
-            margin: 10px;
-            padding: 10px;
-        }
-        .message-content {
-            word-wrap: break-word;
-            overflow-wrap: break-word;
-        }
-        .message-meta {
-            font-size: 0.9em;
-            color: #666;
-        }
-        /* Improved accessibility */
-        .sr-only {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            margin: -1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            border: 0;
-        }
-    </style>
+}) %>
 </head>
 <body>
-    <header>
-        <nav aria-label="Main navigation">
-            <a href="/" class="back-link">
-                <i class="fa fa-arrow-left" aria-hidden="true"></i>
-                <span class="sr-only">Back to home</span>
-                Back
-            </a>
-        </nav>
-    </header>
-
+    <nav><a href="/">&larr; Back</a></nav>
     <main>
-        <article>
-            <header>
-                <h1><%= channel.topic || `#${channel.name}` %></h1>
-                <p class="channel-info">(#<%= channel.name %> from "<%= channel.guild.name %>")</p>
-            </header>
-            <hr/>
+        <header>
+            <h1><%= heading %></h1>
+            <p>(#<%= channel.name %> from "<%= channel.guild.name %>")</p>
+        </header>
+        <%- include("partials/search", { action: path, query, label: "Search messages" }) %>
+        <hr>
 
-            <section class="messages" aria-label="Channel messages">
-                <% for (let msg of msgs) { %>
-                    <article class="message-container" id="message-<%= msg.id %>">
-                        <div class="message-header">
-                            <a class="permalink" href="/<%= channel.id %>/<%= msg.id %>" aria-label="Permalink to message">
-                                <i class="fa fa-chain" aria-hidden="true"></i>
-                            </a>
-                        </div>
-                        
-                        <div class="message-content">
-                            <%- xss(marked.parse(msg.content ?? "")) %>
-                        </div>
-
-                        <% if(msg.attachments.first() !== undefined) { %>
-                            <figure class="message-attachment">
-                                <img src="<%= msg.attachments.first().url %>" 
-                                     alt="<%= msg.attachments.first().filename %>"
-                                     loading="lazy"
-                                     style="max-width: 95%;">
-                                <figcaption><%= msg.attachments.first().filename %></figcaption>
-                            </figure>
-                        <% } %>
-
-                        <% if(msg.embeds[0]?.description !== undefined) { %>
-                            <div class="message-embed">
-                                <h5><%- xss(marked.parse(msg.embeds[0].title ?? "")) %></h5>
-                                <code><%- xss(marked.parse(msg.embeds[0].description ?? "")) %></code>
-                            </div>
-                        <% } %>
-
-                        <footer class="message-meta">
-                            <b><%- xss(msg.author.username ?? "") %></b>
-                            <time datetime="<%= new Date(msg.createdTimestamp).toISOString() %>">
-                                <%- new Date(msg.createdTimestamp).toLocaleString(); %>
-                            </time>
-                        </footer>
-                    </article>
+        <% for(const msg of msgs) { const thread = findThread(threads, msg); const context = contextFor(msg); %>
+            <article class="message" id="<%= msg.id %>">
+                <% if(msg.type === MessageType.ThreadCreated) { %>
+                    <p><b><%= msg.author.displayName %></b> started a thread:
+                    <% if(thread) { %><a href="<%= path %>/<%= thread.id %>"><%= thread.name %></a><% } else { %><%= getContent(msg) %><% } %></p>
+                <% } else { %>
+                    <%- include("partials/message", { msg, body: getContent(msg), context, replies, replyBase: `${path}/` }) %>
                 <% } %>
-            </section>
+                <footer class="message-meta">
+                    <b><%= msg.author.displayName %></b>
+                    <time datetime="<%= msg.createdAt.toISOString() %>"><%= formatDate(msg.createdAt) %></time><% if(msg.editedAt) { %> (edited)<% } %>
+                    <% if(msg.type !== MessageType.ThreadCreated) { %>
+                        &middot; <a href="<%= path %>/<%= msg.id %>">Permalink</a>
+                    <% } %>
+                    <% if(thread) { %>
+                        &middot; <a href="<%= path %>/<%= thread.id %>">&#128172; <%= thread.messageCount %> <%= thread.messageCount === 1 ? "comment" : "comments" %></a>
+                    <% } %>
+                </footer>
+            </article>
+        <% } %>
+        <% if(!msgs.length) { %><p><%= query ? "No messages found." : "There are no messages here yet." %></p><% } %>
 
-            <nav class="pagination" aria-label="Page navigation">
-                <% if (pagination.current > 1) { %>
-                    <a href="/<%= channel.id %>?page=1" aria-label="First page">First</a>
-                    <a href="/<%= channel.id %>?page=<%= pagination.current - 1 %>" aria-label="Previous page">Previous</a>
-                <% } %>
-                
-                <% for(let i = Math.max(1, pagination.current - 2); 
-                        i <= Math.min(pagination.total, pagination.current + 2); i++) { %>
-                    <a href="/<%= channel.id %>?page=<%= i %>" 
-                       class="<%= pagination.current === i ? 'active' : '' %>"
-                       aria-label="Page <%= i %>"
-                       <%= pagination.current === i ? 'aria-current="page"' : '' %>>
-                        <%= i %>
-                    </a>
-                <% } %>
-                
-                <% if (pagination.current < pagination.total) { %>
-                    <a href="/<%= channel.id %>?page=<%= pagination.current + 1 %>" aria-label="Next page">Next</a>
-                    <a href="/<%= channel.id %>?page=<%= pagination.total %>" aria-label="Last page">Last</a>
-                <% } %>
-            </nav>
-        </article>
+        <%- include("partials/pagination", { pagination, path, params: query ? { q: query } : {} }) %>
+        <% if(truncated) { %><p class="message-meta">Only the newest messages of this channel are shown.</p><% } %>
     </main>
-
-    <footer>
-        <hr />
-        <p>Powered by Sineware CordML</p>
-    </footer>
+    <%- include("partials/footer") %>
 </body>
 </html>

@@ -1,0 +1,17 @@
+<%# Expects: pagination, path, and optionally params (extra query parameters) %>
+<% if(pagination.total > 1) {
+    const link = page => `${path}?${new URLSearchParams({ ...locals.params, page })}`; %>
+<nav class="pagination" aria-label="Page navigation">
+    <% if(pagination.current > 1) { %>
+        <a href="<%= link(1) %>">First</a>
+        <a href="<%= link(pagination.current - 1) %>" rel="prev">Previous</a>
+    <% } %>
+    <% for(let i = Math.max(1, pagination.current - 2); i <= Math.min(pagination.total, pagination.current + 2); i++) { %>
+        <a href="<%= link(i) %>" aria-label="Page <%= i %>"<% if(pagination.current === i) { %> class="active" aria-current="page"<% } %>><%= i %></a>
+    <% } %>
+    <% if(pagination.current < pagination.total) { %>
+        <a href="<%= link(pagination.current + 1) %>" rel="next">Next</a>
+        <a href="<%= link(pagination.total) %>">Last</a>
+    <% } %>
+</nav>
+<% } %>

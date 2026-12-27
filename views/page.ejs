@@ -1,31 +1,53 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
+<%
+    const path = `/${channel.id}/${msg.id}`;
+    const url = baseURL + path + (pagination.current > 1 ? `?page=${pagination.current}` : "");
+    const description = toPlainText(getContent(msg), contextFor(msg)) || `Message in #${channel.name} from ${channel.guild.name}`;
+%>
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><%= msg.content.split("\n")[0].replace(/\*/g, "") %></title>
-    <link rel="stylesheet" href="/sakura.css" type="text/css">
-    <link rel="stylesheet" href="/sakura-dark.css" media="screen and (prefers-color-scheme: dark)"/>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+<%- include("partials/head", {
+    title: `${title} | ${channel.guild.name}`,
+    description, url,
+    icon: channel.guild.iconURL(), image: channel.guild.iconURL(),
+    jsonld: {
+        "@context": "https://schema.org",
+        "@type": "DiscussionForumPosting",
+        headline: title,
+        text: description,
+        url: baseURL + path,
+        datePublished: msg.createdAt.toISOString(),
+        author: { "@type": "Person", name: msg.author.displayName },
+        publisher: { "@type": "Organization", name: channel.guild.name },
+        commentCount: count
+    }
+}) %>
 </head>
 <body>
-<div class="container">
-    <a href="/<%= channel.id %>"><i class="fa fa-arrow-left" aria-hidden="true"></i> Back</a>
-    <div style="border-style: solid; margin: 10px; padding: 10px">
-        <h1><%- xss(marked.parse(msg.content.split("\n")[0])) %></h1>
-        <p>(#<%= channel.name %> from "<%= channel.guild.name %>")</p>
-        <hr/>
-        <% if(msg.attachments.first() !== undefined) { %>
-            <div style="text-align: center;"><img src="<%= msg.attachments.first().url %>" alt="<%= msg.attachments.first().filename %>"
-                                                style="max-width: 95%;"></div>
+    <nav><a href="/<%= channel.id %>">&larr; Back</a></nav>
+    <main>
+        <article class="message">
+            <h1><%= title %></h1>
+            <p>(#<%= channel.name %> from "<%= channel.guild.name %>")</p>
+            <hr>
+            <%- include("partials/message", { msg, body, context: contextFor(msg), replies, replyBase: `/${channel.id}/` }) %>
+            <footer class="message-meta">
+                <b><%= msg.author.displayName %></b>
+                <time datetime="<%= msg.createdAt.toISOString() %>"><%= formatDate(msg.createdAt) %></time><% if(msg.editedAt) { %> (edited)<% } %>
+                &middot; <a href="<%= msg.url %>" rel="nofollow noopener">View on Discord</a>
+            </footer>
+        </article>
+
+        <% if(thread) { %>
+        <section id="comments">
+            <h2>Comments (<%= count %>)</h2>
+            <% posts.forEach((comment, i) => { %>
+                <%- include("partials/post", { msg: comment, number: pagination.offset + i + 1, thread, context: contextFor(comment), replies }) %>
+            <% }) %>
+            <%- include("partials/pagination", { pagination, path }) %>
+        </section>
         <% } %>
-        <% if(msg.embeds[0]?.description !== undefined) { %>
-            <h5><%- xss(marked.parse(msg.embeds[0].title ?? "")) %></h5>
-            <code><%- xss(marked.parse(msg.embeds[0].description ?? "")) %></code>
-        <% } %>
-        <%- html.substring(html.indexOf("\n") + 1)  %>
-        <b><%- xss(msg.author.username ?? "") %> (<%- new Date(msg.createdTimestamp).toLocaleString(); %>)</b>
-    </div>
-</div>
+    </main>
+    <%- include("partials/footer") %>
 </body>
 </html>

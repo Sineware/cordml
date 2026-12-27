@@ -1,0 +1,6 @@
+<%# Expects: action, query, label, and optionally tag %>
+<form class="search" action="<%= action %>" method="get" role="search">
+    <input type="search" name="q" value="<%= query %>" placeholder="<%= label %>" aria-label="<%= label %>" maxlength="100">
+    <% if(locals.tag) { %><input type="hidden" name="tag" value="<%= tag.id %>"><% } %>
+    <button type="submit">Search</button>
+</form>

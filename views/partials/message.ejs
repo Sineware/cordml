@@ -1,0 +1,66 @@
+<%# The body of a message. Expects: msg, body, context, replies, replyBase %>
+<% const source = msg.messageSnapshots?.first() ?? msg; %>
+<% if(msg.type === MessageType.Reply && msg.reference) { const reply = replies.get(msg.reference.messageId); %>
+    <p class="reply">
+        <% if(reply) { %>
+            &#8617; <a href="<%= replyBase + reply.id %>"><b><%= reply.author.displayName %></b>: <%= toPlainText(getContent(reply), { ...context, mentions: reply.mentions }, 80) || "(attachment)" %></a>
+        <% } else { %>
+            &#8617; Replying to a deleted message
+        <% } %>
+    </p>
+<% } %>
+<% if(source !== msg) { %>
+    <p class="reply">&#8618; Forwarded message</p>
+<% } %>
+<div class="message-content"><%- renderMarkdown(body, context) %></div>
+
+<% for(const file of source.attachments.values()) {
+    const kind = file.contentType?.split("/")[0]; %>
+    <% if(file.spoiler) { %>
+        <p><a href="<%= file.url %>" rel="nofollow ugc noopener">&#128065; Spoiler: <%= file.name %></a></p>
+    <% } else if(kind === "image") { %>
+        <figure class="attachment">
+            <a href="<%= file.url %>"><img src="<%= file.url %>" alt="<%= file.description || file.name %>"<% if(file.width) { %> width="<%= file.width %>" height="<%= file.height %>"<% } %> loading="lazy"></a>
+            <% if(file.description) { %><figcaption><%= file.description %></figcaption><% } %>
+        </figure>
+    <% } else if(kind === "video") { %>
+        <video class="attachment" src="<%= file.url %>" controls preload="metadata"></video>
+    <% } else if(kind === "audio") { %>
+        <audio class="attachment" src="<%= file.url %>" controls preload="none"></audio>
+    <% } else { %>
+        <p><a href="<%= file.url %>" rel="nofollow ugc noopener">&#128206; <%= file.name %></a> (<%= Math.ceil(file.size / 1024).toLocaleString("en-US") %> KB)</p>
+    <% } %>
+<% } %>
+
+<% for(const embed of source.embeds) {
+    const image = embed.image?.proxyURL ?? embed.thumbnail?.proxyURL;
+    if(!embed.title && !embed.description && !embed.fields.length && !image) continue; %>
+    <div class="embed">
+        <% if(embed.title) { %>
+            <b><% if(isHTTP(embed.url)) { %><a href="<%= embed.url %>" rel="nofollow ugc noopener"><%= embed.title %></a><% } else { %><%= embed.title %><% } %></b>
+        <% } %>
+        <%- renderMarkdown(embed.description, context) %>
+        <% for(const field of embed.fields) { %>
+            <b><%= field.name %></b>
+            <%- renderMarkdown(field.value, context) %>
+        <% } %>
+        <% if(isHTTP(image)) { %><img src="<%= image %>" alt="" loading="lazy"><% } %>
+    </div>
+<% } %>
+
+<% if(msg.poll) { %>
+    <div class="embed">
+        <b><%= msg.poll.question.text %></b>
+        <ul>
+            <% for(const answer of msg.poll.answers.values()) { %><li><%= answer.text %> (<%= answer.voteCount %>)</li><% } %>
+        </ul>
+    </div>
+<% } %>
+
+<% if(msg.reactions.cache.size) { %>
+    <p class="reactions">
+        <% for(const { emoji, count } of msg.reactions.cache.values()) { %>
+            <span class="reaction"><% if(emoji.id) { %><img class="emoji" src="https://cdn.discordapp.com/emojis/<%= emoji.id %>.webp" alt=":<%= emoji.name %>:"><% } else { %><%= emoji.name %><% } %> <%= count %></span>
+        <% } %>
+    </p>
+<% } %>

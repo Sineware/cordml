@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<%
+    const path = `/${channel.id}`;
+    const params = { ...(query && { q: query }), ...(tag && { tag: tag.id }) };
+    const url = baseURL + path + (pagination.current > 1 ? `?page=${pagination.current}` : "");
+    const description = toPlainText(channel.topic, context) || `Discord forum #${channel.name} from ${channel.guild.name}`;
+%>
+<head>
+<%- include("partials/head", {
+    title: `${channel.name} | ${channel.guild.name}`,
+    description, url,
+    icon: channel.guild.iconURL(), image: channel.guild.iconURL(),
+    noindex: Boolean(query || tag),
+    jsonld: {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: channel.name,
+        description, url,
+        publisher: { "@type": "Organization", name: channel.guild.name }
+    }
+}) %>
+</head>
+<body class="wide">
+    <nav class="breadcrumbs"><a href="/">Index</a> &raquo; <%= channel.guild.name %> &raquo; <%= channel.name %></nav>
+    <main>
+        <header>
+            <h1><%= channel.name %></h1>
+            <% if(channel.topic) { %><details><summary>Guidelines</summary><%- renderMarkdown(channel.topic, context) %></details><% } %>
+        </header>
+        <%- include("partials/search", { action: path, query, label: "Search topic titles", tag }) %>
+        <% if(channel.availableTags.length) { %>
+            <nav class="tags" aria-label="Tags">
+                <a class="tag<%= tag ? "" : " active" %>" href="<%= path %>">All</a>
+                <% for(const t of channel.availableTags) { %>
+                    <a class="tag<%= t === tag ? " active" : "" %>" href="<%= path %>?tag=<%= t.id %>"><%= t.emoji?.id ? "" : t.emoji?.name %> <%= t.name %></a>
+                <% } %>
+            </nav>
+        <% } %>
+
+        <% if(topics.length) { %>
+        <table class="topics">
+            <thead><tr><th>Topic</th><th>Replies</th><th>Last activity</th></tr></thead>
+            <tbody>
+                <% for(const thread of topics) { %>
+                <tr>
+                    <td>
+                        <% if(isPinned(thread)) { %><span title="Pinned">&#128204;</span><% } %>
+                        <% if(thread.locked) { %><span title="Locked">&#128274;</span><% } %>
+                        <a class="topic" href="<%= path %>/<%= thread.id %>"><%= thread.name %></a>
+                        <% for(const t of channel.availableTags.filter(t => thread.appliedTags.includes(t.id))) { %><span class="tag"><%= t.name %></span><% } %>
+                        <div class="message-meta">by <b><%= authors.get(thread.id)?.displayName ?? "Unknown User" %></b> &raquo; <%= formatDate(thread.createdTimestamp) %></div>
+                    </td>
+                    <td><%= thread.messageCount %></td>
+                    <td class="message-meta"><time datetime="<%= new Date(lastActivity(thread)).toISOString() %>"><%= formatDate(lastActivity(thread)) %></time></td>
+                </tr>
+                <% } %>
+            </tbody>
+        </table>
+        <% } else { %>
+            <p><%= query || tag ? "No topics found." : "There are no topics here yet." %></p>
+        <% } %>
+
+        <%- include("partials/pagination", { pagination, path, params }) %>
+    </main>
+    <%- include("partials/footer") %>
+</body>
+</html>

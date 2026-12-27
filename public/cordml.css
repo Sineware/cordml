@@ -1,0 +1,291 @@
+/* CordML styles, on top of sakura.css */
+:root {
+  --border: #d5d5d5;
+  --surface: #f1f1f1;
+  --muted: #666666;
+  --accent: darkcyan;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --border: #4a4a4a;
+    --surface: #2d2d2d;
+    --muted: #a5a5a5;
+  }
+}
+
+body.wide {
+  max-width: 54em;
+}
+
+h1 {
+  margin-top: 1.5rem;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--border);
+}
+
+.brand {
+  font-size: 25px;
+}
+
+.message-meta, .reply, .subtext {
+  font-size: 0.85em;
+  color: var(--muted);
+}
+
+.footer {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.cta-button, .cta-button:visited, .cta-button:hover {
+  display: inline-block;
+  padding: 12px 24px;
+  background-color: #5865f2;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.cta-button:hover {
+  background-color: #4752c4;
+}
+
+/* Index */
+.guild {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.25em;
+}
+
+.guild img {
+  margin: 0;
+  border-radius: 50%;
+}
+
+.channel-list {
+  list-style: none;
+  padding: 0;
+}
+
+.channel-list li {
+  margin: 10px 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+/* Messages */
+.message {
+  margin: 20px 0;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.message, .post-body {
+  overflow-wrap: anywhere;
+}
+
+.message-content p, .embed p, .post-body p, .message p {
+  margin-bottom: 1.2rem;
+}
+
+.message-content h1, .message-content h2, .message-content h3 {
+  margin-top: 1.5rem;
+}
+
+.message-content h1 {
+  font-size: 1.6em;
+}
+
+.message-content h2 {
+  font-size: 1.4em;
+}
+
+.message-content h3 {
+  font-size: 1.2em;
+}
+
+.attachment {
+  margin: 0 0 1.5rem;
+}
+
+.attachment img, video.attachment {
+  margin: 0;
+  max-height: 600px;
+  width: auto;
+}
+
+.attachment a:hover {
+  border: none;
+}
+
+.embed {
+  margin-bottom: 1.5rem;
+  padding: 10px 15px;
+  border-left: 4px solid var(--accent);
+  background-color: var(--surface);
+}
+
+.embed img {
+  max-height: 300px;
+  margin: 0;
+}
+
+img.emoji {
+  height: 1.4em;
+  width: auto;
+  margin: 0;
+  vertical-align: middle;
+}
+
+.mention {
+  padding: 0 3px;
+  border-radius: 3px;
+  background-color: rgba(88, 101, 242, 0.2);
+}
+
+.spoiler:not(:hover):not(:focus) {
+  background-color: currentColor;
+  border-radius: 3px;
+}
+
+.spoiler:not(:hover):not(:focus) * {
+  visibility: hidden;
+}
+
+.reaction, .tag {
+  display: inline-block;
+  padding: 0 8px;
+  margin: 0 4px 4px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.75em;
+}
+
+.tag.active, .pagination a.active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+/* Threads and forums */
+.topics {
+  margin: 20px 0;
+  text-align: left;
+}
+
+.topics th {
+  background-color: var(--accent);
+  color: white;
+}
+
+.topics td {
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.topics .topic {
+  font-weight: bold;
+}
+
+.topics th:nth-child(2), .topics td:nth-child(2) {
+  text-align: center;
+}
+
+.post {
+  display: flex;
+  margin: 15px 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.post:target {
+  border-color: var(--accent);
+}
+
+.post-author {
+  flex: 0 0 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 15px 10px;
+  background-color: var(--surface);
+  font-size: 0.85em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.post-author img {
+  margin: 0;
+  border-radius: 4px;
+}
+
+.post-body {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 15px;
+}
+
+.permalink {
+  float: right;
+}
+
+/* Navigation */
+.search {
+  display: flex;
+  gap: 10px;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+}
+
+.search button {
+  margin-bottom: 10px;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 20px 0;
+  gap: 10px;
+}
+
+.pagination a {
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+@media (max-width: 684px) {
+  .post {
+    flex-direction: column;
+  }
+
+  .post-author {
+    flex: none;
+    flex-direction: row;
+    padding: 8px 10px;
+  }
+
+  .post-author img {
+    width: 32px;
+    height: 32px;
+  }
+
+  .topics th:nth-child(3), .topics td:nth-child(3) {
+    display: none;
+  }
+}

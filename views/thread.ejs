@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<%
+    const path = `/${channel.id}/${thread.id}`;
+    const url = baseURL + path + (pagination.current > 1 ? `?page=${pagination.current}` : "");
+    const description = (first && toPlainText(getContent(first), contextFor(first))) || `Thread in #${channel.name} from ${channel.guild.name}`;
+%>
+<head>
+<%- include("partials/head", {
+    title: `${title} | ${channel.guild.name}`,
+    description, url,
+    icon: channel.guild.iconURL(), image: channel.guild.iconURL(),
+    jsonld: {
+        "@context": "https://schema.org",
+        "@type": "DiscussionForumPosting",
+        headline: title,
+        text: description,
+        url: baseURL + path,
+        datePublished: new Date(thread.createdTimestamp).toISOString(),
+        author: { "@type": "Person", name: first?.author.displayName ?? "Unknown User" },
+        publisher: { "@type": "Organization", name: channel.guild.name },
+        commentCount: Math.max(0, count - 1)
+    }
+}) %>
+</head>
+<body class="wide">
+    <nav class="breadcrumbs"><a href="/">Index</a> &raquo; <%= channel.guild.name %> &raquo; <a href="/<%= channel.id %>"><%= channel.name %></a></nav>
+    <main>
+        <header>
+            <h1><%= title %></h1>
+            <p>
+                <% for(const tag of tags) { %><a class="tag" href="/<%= channel.id %>?tag=<%= tag.id %>"><%= tag.name %></a><% } %>
+                <% if(thread.locked) { %><span class="tag">&#128274; Locked</span><% } %>
+                <span class="message-meta"><%= count %> <%= count === 1 ? "post" : "posts" %></span>
+            </p>
+        </header>
+
+        <%- include("partials/pagination", { pagination, path }) %>
+        <% posts.forEach((msg, i) => { %>
+            <%- include("partials/post", { msg, number: pagination.offset + i + 1, thread, context: contextFor(msg), replies }) %>
+        <% }) %>
+        <% if(!posts.length) { %><p>There are no messages here.</p><% } %>
+        <%- include("partials/pagination", { pagination, path }) %>
+        <p><a href="<%= thread.url %>" rel="nofollow noopener">Join the discussion on Discord</a></p>
+    </main>
+    <%- include("partials/footer") %>
+</body>
+</html>
